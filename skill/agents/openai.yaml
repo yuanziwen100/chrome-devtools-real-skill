@@ -1,13 +1,16 @@
 interface:
   display_name: "Chrome DevTools Real"
-  short_description: "Attach Codex to the user's real Chrome profile."
-  default_prompt: "Use $chrome-devtools-real to inspect and control my existing Chrome window."
+  short_description: "Use real Chrome first, then switch to PageAgent when needed."
+  default_prompt: "Use $chrome-devtools-real first, and switch to $page-agent-browser if raw browser actions become brittle or costly."
 
 dependencies:
   tools:
     - type: "mcp"
       value: "chrome-devtools-real"
       description: "Attach Codex to the user's real Chrome profile and tabs."
+    - type: "skill"
+      value: "page-agent-browser"
+      description: "Escalation path for complex, costly, or brittle browser workflows."
 
 policy:
   allow_implicit_invocation: true

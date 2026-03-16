@@ -27,6 +27,16 @@ Prefer ordinary `chrome-devtools` when:
 - no real Chrome attachment is available
 - the task does not depend on real profile state
 
+Escalate from this skill to `page-agent-browser` when:
+
+- direct `click`, `fill`, `press_key`, or small `evaluate_script` steps become brittle
+- the task requires too many low-level steps to express cleanly
+- selectors are hard to maintain or expensive to rediscover
+- the flow spans multiple tabs or cross-page coordination
+- GitHub or another CSP-heavy site makes normal page injection awkward
+- the user explicitly asks for PageAgent or natural-language browser control
+- repeated retries suggest raw browser primitives are no longer the lowest-cost path
+
 ## Workflow
 
 ### 1. Confirm the operating context
@@ -46,6 +56,25 @@ Prefer ordinary `chrome-devtools` when:
 - Prefer ordinary browser primitives first: click, fill, press keys, evaluate small scripts, and verify results.
 - Break multi-step work into checkpoints instead of attempting one large opaque action.
 - After each meaningful step, inspect the DOM again instead of assuming the page changed as expected.
+
+### 3.5. Switch to PageAgent when cost exceeds benefit
+
+Stay in `chrome-devtools-real` for short, deterministic work.
+
+Switch to `page-agent-browser` when the browser work is still feasible but the manual MCP path is no longer efficient or reliable.
+
+Use this rule of thumb:
+
+- stay here for one-step or few-step deterministic actions
+- switch after repeated selector friction, repeated retries, or obvious multi-page complexity
+- switch immediately on GitHub-like CSP-heavy sites when Page Agent Ext is available and the task is more than trivial
+
+When switching:
+
+1. Keep the current real Chrome tab selected.
+2. Preserve the current browser profile and tab context.
+3. Hand off the current URL, intended end state, and required final focused tab.
+4. Return to this skill's verification pattern after PageAgent acts.
 
 ### 4. Keep tab state explicit
 
@@ -83,4 +112,6 @@ Translate user requests into concrete browser steps:
 5. Snapshot and verify again.
 6. Restore the intended final tab state if needed.
 
-Keep this skill focused on reliable real-browser transport. Pair it with site-specific or higher-level browser skills only when the task requires them.
+Keep this skill focused on reliable real-browser transport.
+
+Treat `page-agent-browser` as the preferred escalation path when raw browser primitives become too costly, too brittle, or too verbose.
